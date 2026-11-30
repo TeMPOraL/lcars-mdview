@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<!-- Nothing runs but the viewer's own scripts; a document can show text, pictures and links, no more. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https:">
+<!-- The viewer works without any network, and this line makes sure of it: nothing is loaded from
+     another machine (no script, style, font, picture or connection), and nothing runs but the
+     viewer's own scripts. A document can show text, its own pictures and links, no more. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <title>Markdown Viewer</title>

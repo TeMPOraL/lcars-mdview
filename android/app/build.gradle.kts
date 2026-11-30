@@ -12,8 +12,8 @@ android {
         // 30 (Android 11) is where "all files access" begins, which the file browser is built on
         minSdk = 30
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
     }
 
     compileOptions {

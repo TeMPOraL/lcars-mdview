@@ -42,6 +42,7 @@ class MainActivity : Activity() {
             settings.apply {
                 javaScriptEnabled = true
                 domStorageEnabled = true      // the page remembers settings and reading places
+                blockNetworkLoads = true      // nothing comes from the network; the app has no permission for it either
                 allowFileAccess = false       // files reach the page only through WebFiles and Bridge
                 allowContentAccess = false
                 textZoom = 100                // text size is the viewer's own setting, not the system's

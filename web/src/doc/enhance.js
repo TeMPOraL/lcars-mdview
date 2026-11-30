@@ -7,6 +7,7 @@
 import { loadChunk, loadStyle } from '../app/chunks.js'
 import { el } from '../app/dom.js'
 import { DIAGRAM_THEME } from './diagram-theme.js'
+import { sanitizeDrawing } from './sanitize.js'
 
 /** Longest code block that still gets coloured, in characters. */
 const MAX_HIGHLIGHT = 200_000
@@ -42,7 +43,7 @@ async function drawDiagram(holder) {
   const source = holder.querySelector('pre').textContent
   try {
     const { svg } = await mermaid.render(`diagram-${++diagramCount}`, source)
-    holder.innerHTML = svg
+    holder.replaceChildren(sanitizeDrawing(svg))
     holder.dataset.drawn = '1'
   } catch (error) {
     document.getElementById(`ddiagram-${diagramCount}`)?.remove() // what the renderer leaves behind on failure

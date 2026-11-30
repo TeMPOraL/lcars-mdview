@@ -7,7 +7,7 @@
  *   COPY on a code block        copies the code
  *   a picture or a diagram      opens it enlarged
  */
-import { isRelative } from '../doc/assemble.js'
+import { isRelative } from '../doc/addresses.js'
 
 const WEB = /^(https?:|mailto:|tel:)/i
 const COPIED_MS = 1400

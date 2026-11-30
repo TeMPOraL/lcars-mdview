@@ -19,14 +19,15 @@ import java.io.FileInputStream
  *   https://appassets.androidplatform.net/file/...   a file in shared storage, by its path
  *                                                     (pictures beside a document)
  *
- * Anything else the page asks for (a picture on the web) goes to the network as usual. The page
- * itself is never replaced: a link that would navigate away is handed to the browser instead.
+ * Anything else is refused: the viewer works offline and never uses the network (the app does not
+ * even hold the permission). The page itself is never replaced: a link that would navigate away
+ * is handed to the browser instead.
  */
 class WebFiles(private val context: Context, private val storage: Storage) : WebViewClient() {
 
     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
         val url = request.url
-        if (url.host != HOST) return null
+        if (url.host != HOST) return notFound()   // never the network
         val path = url.path ?: return notFound()
         return when {
             path.startsWith("/web/") -> asset(path.removePrefix("/"))

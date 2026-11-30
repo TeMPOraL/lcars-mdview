@@ -59,6 +59,9 @@
   font: 600 .8em / 1.2 var(--display); letter-spacing: .06em; text-transform: uppercase; overflow-wrap: anywhere;
 }
 
+/* ... and when it is a link (a picture on the web, which is not loaded): it opens in the browser */
+.doc a.tag.web { color: var(--sky); border-color: var(--sky); text-decoration: none; }
+
 /* ---- lists ---- */
 .doc ul, .doc ol { padding-left: 1.55em; }
 .doc ul { list-style: square; }

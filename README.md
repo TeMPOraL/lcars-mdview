@@ -1,8 +1,11 @@
 # MD Viewer
 
 A read-only Markdown viewer with a minimal LCARS frame, made for a folding phone (Galaxy Z Fold:
-folded and unfolded, any way up) and usable in any desktop browser. Everything is bundled; it
-needs no network.
+folded and unfolded, any way up) and usable in any desktop browser.
+
+**It works offline, and it never uses the network.** Everything is bundled. The Android app does
+not hold the INTERNET permission, the page's own policy refuses every address on another
+machine, and `npm run offline` proves both after each change (see *Offline* below).
 
 It is one viewer in two shells:
 
@@ -46,8 +49,8 @@ makes pictures and links between the documents of that folder work.
 bare URLs, footnotes, alerts), definition lists, abbreviations, `==mark==`, `++insert++`,
 sub- and superscript, emoji names, front matter, raw HTML (made safe), code with syntax colours
 for every language highlight.js knows, formulas (`$...$`, `$$...$$`, `\(...\)`, `\[...\]`,
-```` ```math ````), Mermaid diagrams (```` ```mermaid ````), pictures (in the document as `data:`,
-beside it, or on the web), folding sections. Files that are not Markdown (`.json`, `.kt`, `.py`,
+```` ```math ````), Mermaid diagrams (```` ```mermaid ````), pictures (in the document as `data:`
+or beside it; a picture on the web is not loaded, a link stands in its place), folding sections. Files that are not Markdown (`.json`, `.kt`, `.py`,
 ...) are shown as one coloured code block.
 
 A press on a picture or a diagram opens it on the whole screen: drag, pinch or wheel to zoom,
@@ -90,6 +93,7 @@ Needs Node 22; for the app also JDK 17+ and the Android SDK (platform 34), as fo
 npm install            # once
 npm run build          # -> dist/web, and the same files into android/app/src/main/assets/web
 npm test               # unit tests: parser, front matter, rail arithmetic, postures
+npm run offline        # proves that nothing is asked of the network, and that nothing is missing without it
 npm run shots          # draws all four postures into shots/ with the Edge installed on the PC
 ```
 
@@ -155,7 +159,28 @@ files that load only when a document needs them, so a plain document costs 240 k
 **Safety.** A document can come from anywhere, and Markdown may contain HTML. Three things stand
 between a document and the phone: the sanitizer (`doc/sanitize.js`), a content security policy in
 `index.html` that lets only the viewer's own scripts run, and the app serving storage read-only
-and only to its own page. A document can show text, pictures and links; it cannot run anything.
+and only to its own page. A document can show text, its own pictures and links; it cannot run
+anything and cannot fetch anything.
+
+## Offline
+
+The requirement: the app must work offline. It is held in four places, so that no single slip
+undoes it:
+
+1. **Nothing to fetch.** Fonts, the highlighter, the typesetter and the diagram renderer are
+   files of the viewer; the build copies them from `node_modules`, never from a CDN.
+2. **Documents cannot fetch.** The sanitizer removes every address on another machine from
+   anything that would load it (pictures, video, backgrounds in styles, images inside drawings).
+   A picture on the web becomes a link, PICTURE ON THE WEB · name · host, which the browser
+   opens when pressed.
+3. **The page may not fetch.** The policy in `index.html` allows the viewer's own files and
+   `data:` only, for every kind of resource, and no connections at all.
+4. **The app cannot fetch.** No INTERNET permission in the manifest, network loads blocked in the
+   WebView, and `WebFiles` answers every address that is not the app's own with "not found".
+
+`tools/offline.mjs` (`npm run offline`) shows the feature document and a document full of web
+addresses, records every address the page asks for, repeats it with all outside addresses
+refused, and fails if anything was asked of the outside or anything came out differently.
 
 ## Decisions worth knowing
 
@@ -171,8 +196,9 @@ and only to its own page. A document can show text, pictures and links; it canno
 - **All files access** is the simple way to read documents and their pictures by path on a
   phone the owner controls. The alternative (Android's folder grants) cannot be given for the
   Download folder at all.
-- **The app has the INTERNET permission** for one thing: pictures a document links to on the
-  web (`https` only). The viewer itself loads nothing from outside.
+- **No network at all**, at the owner's word ("the app must work offline"). The first build held
+  the INTERNET permission to show pictures that documents link to on the web; that was not asked
+  for and is gone. The cost: such pictures are links, not pictures.
 
 ## Not done
 

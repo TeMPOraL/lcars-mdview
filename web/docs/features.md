@@ -241,6 +241,11 @@ it when it may read the folder the document is in. When it may not, it says so:
 
 ![A picture that is not there](pictures/not-there.png)
 
+The viewer never uses the network. A picture that is on the web is therefore not loaded; a link
+stands in its place and opens the picture in the browser:
+
+![A badge](https://img.shields.io/badge/on%20the-web-blue)
+
 ## Folding sections
 
 <details>

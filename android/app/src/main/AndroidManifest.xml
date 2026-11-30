@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only for pictures a document links to on the web (https). The viewer itself is all on the phone. -->
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- No INTERNET permission, on purpose: the viewer must work offline, and without the permission
+         it cannot reach the network at all. Everything it shows comes from the app or from the
+         phone's storage. -->
     <!-- "All files access": lets the viewer read documents, and the pictures beside them, anywhere in
          shared storage. The owner grants it in the system's settings (SETUP > FILE ACCESS); without it
          the viewer still shows whatever is opened with it or shared to it. Nothing is ever written

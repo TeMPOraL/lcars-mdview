@@ -1,7 +1,7 @@
 /**
  * Text of a file in, the parts of a page out: Markdown is parsed, made safe, and then dressed:
- * headings get ids and are listed, tables and code get their frames, pictures that sit beside
- * the document are marked for the host to find. Nothing here touches the screen.
+ * headings get ids and are listed, tables and code get their frames, a picture on the web gives
+ * way to a link. Nothing here touches the screen, and nothing here uses the network.
  *
  * @typedef {{ level: number, text: string, id: string, el: HTMLElement }} Heading
  */
@@ -10,9 +10,6 @@ import { asMarkdown } from './filetypes.js'
 import { splitFrontMatter, simpleFacts } from './frontmatter.js'
 import { sanitize } from './sanitize.js'
 import { uniqueSlugger } from './slug.js'
-
-/** True for an address that names a file next to the document rather than something on the web. */
-export const isRelative = address => !/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(address)
 
 /**
  * @param parser  from createParser()
@@ -28,7 +25,7 @@ export function assemble(parser, name, text) {
   const outline = nameHeadings(fragment)
   frameTables(fragment)
   frameCode(fragment)
-  markLocalPictures(fragment)
+  dressPictures(fragment)
   return { fragment, outline }
 }
 
@@ -77,16 +74,26 @@ function frameCode(fragment) {
 }
 
 /**
- * A picture given as a path beside the document cannot be loaded by the page itself; its path
- * is kept in data-rel until the host says where the file is (main.js, showPictures).
+ * Pictures arrive from the sanitizer already sorted (see sanitize.js). What is left to do here:
+ *
+ *   on the web (data-web)       not loaded: the viewer never uses the network. In its place stands
+ *                               a link that says so and opens the picture in the browser.
+ *   beside the document         waits, with its path in data-rel, for the host to say where the
+ *   (data-rel)                  file is (main.js, showPictures)
  */
-function markLocalPictures(fragment) {
+function dressPictures(fragment) {
   for (const img of fragment.querySelectorAll('img')) {
+    if (img.dataset.web) { img.replaceWith(webPicture(img)); continue }
     img.loading = 'lazy'
     img.decoding = 'async'
-    const src = img.getAttribute('src') ?? ''
-    if (!src || !isRelative(src)) continue
-    img.dataset.rel = src
-    img.removeAttribute('src')
   }
+}
+
+function webPicture(img) {
+  const address = img.dataset.web
+  let host = ''
+  try { host = new URL(address, 'https://x').host } catch { /* an address that cannot be read: say only that it is on the web */ }
+  const words = ['PICTURE ON THE WEB', img.alt, host].filter(Boolean).join(' · ')
+  // inside a link already (a badge that links somewhere): a link cannot hold another one
+  return img.closest('a') ? el('span.tag', { text: words }) : el('a.tag.web', { href: address, text: words })
 }
