@@ -48,10 +48,14 @@ function nameHeadings(fragment) {
   })
 }
 
-/** A table wider than the page scrolls sideways inside its own frame, not the page. */
+/**
+ * A table wider than the page scrolls sideways inside its own frame, not the page. How wide it
+ * may get depends on how many columns it has (styles/4-doc.css), so each table is told its count.
+ */
 function frameTables(fragment) {
   for (const table of fragment.querySelectorAll('table')) {
-    if (table.closest('table') !== table && table.parentElement?.closest('table')) continue
+    if (table.parentElement?.closest('table')) continue // a table inside a table stays where it is
+    table.style.setProperty('--columns', table.rows[0]?.cells.length ?? 1)
     const frame = el('div.table-wrap.wide')
     table.replaceWith(frame)
     frame.append(table)

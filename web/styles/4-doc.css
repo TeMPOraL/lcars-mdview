@@ -95,8 +95,9 @@
 /* ---- tables: labels in lilac, hairlines between rows, no boxes ---- */
 .doc .table-wrap { overflow-x: auto; scrollbar-width: none; }
 .doc .table-wrap::-webkit-scrollbar { display: none; }
-/* a table may be laid out wider than a narrow screen (and then scrolls sideways) rather than squeezed into thin columns */
-.doc table { width: max-content; max-width: max(100%, 40em); border-collapse: collapse; font-size: .94em; font-variant-numeric: tabular-nums; }
+/* A table fits the screen by wrapping its text, until that would leave its columns less than
+   6.5 em each on average; from there it keeps that width and scrolls sideways instead. */
+.doc table { width: max-content; max-width: max(100%, calc(var(--columns, 4) * 6.5em)); border-collapse: collapse; font-size: .94em; font-variant-numeric: tabular-nums; }
 .doc th, .doc td { padding: .42em 1.1em .42em 0; text-align: left; vertical-align: top; }
 .doc th:last-child, .doc td:last-child { padding-right: 0; }
 .doc th {
