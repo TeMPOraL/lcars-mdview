@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-posture="unfolded" data-frame="night" data-code="scroll" data-panel="none">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<!-- Nothing runs but the viewer's own scripts; a document can show text, pictures and links, no more. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https:">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>Markdown Viewer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="screen">
+
+  <!-- header: the file in the elbow, then where in it the reader is -->
+  <header id="top">
+    <div class="elbow elbow-top">
+      <div class="arm chrome"><span id="title"></span></div>
+      <div class="cut"></div>
+    </div>
+    <div class="blk fact chrome" hidden><span id="tag"></span></div>
+    <div class="blk fact chrome section" hidden><span id="section"></span></div>
+    <div class="blk filler"></div>
+    <div class="blk fact chrome cap"><span id="progress"></span></div>
+  </header>
+
+  <!-- the rail: one block per section of the document, and the mark for what is on screen -->
+  <nav id="rail" aria-label="Sections"></nav>
+  <i id="mark"></i>
+
+  <div id="mid">
+    <main id="scroll" tabindex="0"><article id="doc" class="doc"></article></main>
+    <i id="divider"></i>
+    <aside id="panel">
+      <div id="panel-head"><span id="panel-info"></span><i class="rule"></i></div>
+      <div id="panel-body"></div>
+    </aside>
+  </div>
+
+  <div id="alert" hidden>
+    <span id="alert-word">CAUTION</span>
+    <span id="alert-text"></span>
+    <button id="alert-ok" class="pill" type="button">OK</button>
+  </div>
+
+  <!-- footer: the controls, one bar cut into four -->
+  <footer id="bottom">
+    <div class="elbow elbow-bottom"><div class="cut"></div></div>
+    <div id="controls">
+      <button id="ctl-contents" type="button" aria-pressed="false">CONTENTS</button>
+      <button id="ctl-files" type="button" aria-pressed="false">FILES</button>
+      <button id="ctl-find" type="button" aria-pressed="false">FIND</button>
+      <button id="ctl-setup" type="button" aria-pressed="false">SETUP</button>
+    </div>
+  </footer>
+</div>
+
+<div id="enlarge" hidden>
+  <div id="enlarge-stage"></div>
+  <button id="enlarge-close" class="pill" type="button">CLOSE</button>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

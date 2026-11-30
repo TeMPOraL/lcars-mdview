@@ -1,0 +1,178 @@
+/*
+ * The document. Running text is the system's sans in a warm white, sized by SETUP; headings are
+ * Antonio capitals in the frame's colours. Nothing is boxed: a quote, a code block or an alert
+ * is held by a thin bracket on its left, tables by hairlines between rows.
+ */
+.doc {
+  position: relative; padding: 2px 4px 56px 0; overflow-wrap: break-word;
+  font: 400 var(--text) / 1.55 var(--sans); color: var(--body);
+  user-select: text; -webkit-user-select: text;
+}
+.doc ::selection { background: rgb(255 153 0 / .38); }
+
+/* running text keeps a readable line length; tables, code, formulas and diagrams may use the full width */
+.doc > * { max-width: var(--measure); }
+.doc > .wide { max-width: none; }
+.doc > :first-child { margin-top: 0; }
+
+.doc p, .doc ul, .doc ol, .doc dl, .doc blockquote, .doc figure, .doc .table-wrap, .doc pre, .doc details, .doc .diagram { margin: 0 0 .9em; }
+.doc li > :last-child, .doc dd > :last-child, .doc blockquote > :last-child, .doc td > :last-child, .doc details > :last-child { margin-bottom: 0; }
+
+/* ---- headings ---- */
+.doc h1, .doc h2, .doc h3, .doc h4, .doc h5, .doc h6 {
+  margin: 1.5em 0 .55em; font-family: var(--display); font-weight: 700; line-height: 1.14;
+  letter-spacing: .02em; text-transform: uppercase; overflow-wrap: anywhere;
+}
+.doc h1 { font-size: 2.1em; color: var(--tan); }
+.doc h2 { font-size: 1.55em; color: var(--orange); overflow: hidden; }
+/* a section title is followed by a rule to the edge */
+.doc h2::after {
+  content: ''; display: inline-block; vertical-align: middle; position: relative; top: -.06em;
+  width: 100%; height: 3px; margin: 0 -100% 0 .55em; background: currentColor; border-radius: 0 3px 3px 0;
+}
+.doc h3 { font-size: 1.28em; color: var(--lilac); }
+.doc h4 { font-size: 1.1em; color: var(--steel); }
+.doc h5 { font-size: 1em; color: var(--steel); }
+.doc h6 { font-size: .92em; color: var(--dim); }
+.doc :is(h1, h2, h3, h4, h5, h6) code { text-transform: none; font-size: .8em; }
+
+/* ---- inline ---- */
+.doc a { color: var(--sky); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.doc strong, .doc b { font-weight: 700; color: var(--strong); }
+.doc del, .doc s { color: var(--dim); }
+.doc mark { padding: .05em .2em; background: var(--tan-idle); color: var(--tan); border-radius: 2px; }
+.doc ins { text-decoration: underline; text-decoration-color: var(--sky); text-underline-offset: .18em; }
+.doc sub, .doc sup { line-height: 0; font-size: .75em; }
+.doc abbr[title] { text-decoration: underline dotted var(--dim); text-underline-offset: .18em; cursor: help; }
+.doc kbd {
+  padding: .05em .45em; font: 400 .82em var(--mono); color: var(--white);
+  border: 1px solid var(--dim); border-bottom-width: 2px; border-radius: 4px;
+}
+.doc code { padding: .08em .32em; font: 400 .88em var(--mono); color: var(--tan); background: var(--faint); border-radius: 3px; }
+.doc hr { height: 4px; margin: 1.7em 0; border: 0; background: var(--hair); border-radius: 2px; }
+.doc img { max-width: 100%; height: auto; vertical-align: middle; cursor: zoom-in; }
+.doc a img { cursor: pointer; }
+
+/* a small outlined word that says something is missing */
+.tag {
+  display: inline-block; padding: .2em .6em; color: var(--dim); border: 1px solid var(--dim); border-radius: 3px;
+  font: 600 .8em / 1.2 var(--display); letter-spacing: .06em; text-transform: uppercase; overflow-wrap: anywhere;
+}
+
+/* ---- lists ---- */
+.doc ul, .doc ol { padding-left: 1.55em; }
+.doc ul { list-style: square; }
+.doc li { margin: .22em 0; }
+.doc li > p { margin-bottom: .45em; }
+.doc li::marker { color: var(--lilac); }
+.doc ol > li::marker { font: 700 .95em var(--display); font-variant-numeric: tabular-nums; }
+.doc li > ul, .doc li > ol { margin: .2em 0 .3em; }
+/* a task: an outline while open, solid when done */
+.doc li.task { list-style: none; }
+.doc li.task > .box, .doc li.task > p:first-child > .box {
+  display: inline-block; width: .82em; height: .82em; margin: 0 .55em 0 -1.4em; vertical-align: -.06em;
+  border: 2px solid var(--lilac); border-radius: 2px;
+}
+.doc li.task.done > .box, .doc li.task.done > p:first-child > .box { background: var(--tan); border-color: var(--tan); }
+.doc dt { font-weight: 700; color: var(--strong); }
+.doc dd { margin: 0 0 .6em 1.55em; }
+
+/* ---- quotes and alerts: a bracket on the left, open to the right ---- */
+.doc blockquote { position: relative; margin-left: 0; margin-right: 0; padding: .15em 0 .15em 1.1em; color: var(--quiet); }
+.doc blockquote::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 9px;
+  border: 2px solid var(--bracket, var(--blue)); border-right: 0; border-radius: 7px 0 0 7px;
+}
+.doc blockquote.alert { color: var(--body); }
+.doc .alert-title { margin: 0 0 .4em; color: var(--bracket); font: 700 1.05em / 1.1 var(--display); letter-spacing: .05em; }
+/* GitHub's order of severity: note, tip, important, warning, caution */
+.doc .alert-note { --bracket: var(--blue); }
+.doc .alert-tip { --bracket: var(--sky); }
+.doc .alert-important { --bracket: var(--orange); }
+.doc .alert-warning { --bracket: var(--yellow); }
+.doc .alert-caution { --bracket: var(--red); }
+
+/* ---- tables: labels in lilac, hairlines between rows, no boxes ---- */
+.doc .table-wrap { overflow-x: auto; scrollbar-width: none; }
+.doc .table-wrap::-webkit-scrollbar { display: none; }
+/* a table may be laid out wider than a narrow screen (and then scrolls sideways) rather than squeezed into thin columns */
+.doc table { width: max-content; max-width: max(100%, 40em); border-collapse: collapse; font-size: .94em; font-variant-numeric: tabular-nums; }
+.doc th, .doc td { padding: .42em 1.1em .42em 0; text-align: left; vertical-align: top; }
+.doc th:last-child, .doc td:last-child { padding-right: 0; }
+.doc th {
+  vertical-align: bottom; color: var(--lilac); border-bottom: 2px solid var(--hair);
+  font: 600 .95em / 1.2 var(--display); letter-spacing: .05em; text-transform: uppercase;
+}
+.doc td { border-bottom: 1px solid var(--hair); }
+.doc tbody tr:last-child td { border-bottom: 0; }
+
+/* the facts from a document's front matter */
+.doc .meta { display: grid; grid-template-columns: max-content 1fr; gap: .2em 1.1em; margin: 0 0 1.4em; font-size: .92em; }
+.doc .meta dt { color: var(--lilac); font: 600 .95em / 1.6 var(--display); letter-spacing: .05em; text-transform: uppercase; }
+.doc .meta dd { margin: 0; color: var(--tan); }
+
+/* ---- code ---- */
+.doc figure.code { margin-left: 0; margin-right: 0; }
+.doc figure.code figcaption { display: flex; align-items: center; gap: 10px; height: 30px; color: var(--hair); }
+.doc figure.code .lang { color: var(--lilac); font: 600 15px / 1 var(--display); letter-spacing: .07em; text-transform: uppercase; }
+.doc figure.code .rule { height: 2px; }
+.doc figure.code .copy {
+  all: unset; box-sizing: border-box; cursor: pointer; height: 26px; padding: 0 13px 0 18px; border-radius: 999px;
+  display: inline-flex; align-items: center; background: var(--blue-idle); color: var(--blue);
+  font: 700 14px / 1 var(--display); letter-spacing: .05em; user-select: none; -webkit-user-select: none;
+}
+.doc figure.code .copy:active { filter: brightness(1.35); }
+.doc pre {
+  padding: .75em 1em; overflow-x: auto; scrollbar-width: none; tab-size: 4;
+  font: 400 .86em / 1.5 var(--mono); color: #E4DCD0; background: var(--faint); border-left: 2px solid var(--hair);
+}
+.doc pre::-webkit-scrollbar { display: none; }
+.doc figure.code pre { margin: 0; }
+.doc pre code { padding: 0; font: inherit; color: inherit; background: none; border-radius: 0; }
+:root[data-code='wrap'] .doc pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* syntax colours: from the palette, without yellow and red (those mean caution and warning) */
+.hljs-comment, .hljs-quote { color: var(--dim); }
+.hljs-keyword, .hljs-selector-tag, .hljs-doctag, .hljs-name, .hljs-meta .hljs-keyword { color: var(--lilac); }
+.hljs-string, .hljs-regexp, .hljs-meta .hljs-string, .hljs-char.escape_ { color: var(--tan); }
+.hljs-number, .hljs-literal, .hljs-symbol, .hljs-bullet { color: var(--orange); }
+.hljs-title, .hljs-section, .hljs-selector-id, .hljs-selector-class { color: var(--sky); }
+.hljs-type, .hljs-built_in, .hljs-title.class_, .hljs-title.class_.inherited__ { color: var(--blue); }
+.hljs-attr, .hljs-attribute, .hljs-property, .hljs-variable, .hljs-template-variable, .hljs-params, .hljs-selector-attr, .hljs-selector-pseudo { color: #A9B7E0; }
+.hljs-meta, .hljs-tag { color: #9E93AD; }
+.hljs-addition { color: var(--sky); }
+.hljs-deletion { color: var(--peach); }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 700; }
+.hljs-link { color: var(--sky); text-decoration: underline; }
+
+/* ---- formulas and diagrams ---- */
+.doc .math[data-display='1'] { display: block; margin: 0 0 .9em; padding: .25em 0; overflow: auto hidden; scrollbar-width: none; text-align: center; }
+.doc .math[data-display='1']::-webkit-scrollbar { display: none; }
+.doc .math .katex-display { margin: 0; }
+.doc .math .katex { font-size: 1.12em; }
+.doc .math:not(:has(.katex)) { font-family: var(--mono); font-size: .88em; color: var(--quiet); white-space: pre-wrap; }
+
+.doc .diagram { overflow-x: auto; scrollbar-width: none; }
+.doc .diagram[data-drawn] { cursor: zoom-in; }
+.doc .diagram svg { display: block; max-width: 100%; height: auto; }
+.doc .diagram pre { margin: 0; color: var(--dim); }
+.doc .diagram .tag { margin-bottom: .5em; }
+
+/* ---- folding sections: the cap at the left is the control, lit while open ---- */
+.doc details { position: relative; }
+.doc summary { display: flex; align-items: center; gap: .7em; min-height: 2.2em; margin-bottom: .5em; cursor: pointer; list-style: none; font-weight: 600; color: var(--strong); }
+.doc summary::-webkit-details-marker { display: none; }
+.doc summary::before { content: ''; flex: none; align-self: stretch; width: 13px; border-radius: 999px 0 0 999px; background: var(--blue-idle); }
+.doc details[open] > summary::before { background: var(--orange); }
+.doc details > :not(summary) { margin-left: 23px; }
+
+/* ---- footnotes ---- */
+.doc .footnote-ref a, .doc a.footnote-backref { text-decoration: none; }
+.doc .footnote-ref { font: 700 .78em var(--display); }
+.doc .footnotes { font-size: .9em; color: var(--quiet); }
+.doc .footnotes-sep { margin-bottom: 1em; }
+
+/* marks for FIND */
+::highlight(mdv-find) { background-color: #5C4A37; color: #FFE7CD; }
+::highlight(mdv-find-now) { background-color: var(--orange); color: #000; }

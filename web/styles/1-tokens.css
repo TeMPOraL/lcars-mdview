@@ -1,0 +1,76 @@
+/*
+ * Colours, type and sizes in one place. The palette and what each colour may mean follow the
+ * LCARS rulebook (E:\ClaudeKSP\lcars\LCARS-RULEBOOK.md) the way the tricorder app applies it:
+ *
+ *   tan      what is: the document's facts in the header, names in lists
+ *   orange   focus: the section being read, the control whose panel is open, the current match
+ *   sky      somewhere to go: links
+ *   blue     structure and the controls
+ *   lilac    labels
+ *   steel    the frame itself; it means nothing
+ *   yellow   caution, and nothing else       red   warning, and nothing else
+ *   dim      not there, not available
+ */
+@font-face { font-family: Antonio; src: url(fonts/Antonio.ttf) format('truetype'); font-weight: 100 700; font-display: block; }
+@font-face { font-family: 'JetBrains Mono NL'; src: url(fonts/JetBrainsMonoNL-Regular.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono NL'; src: url(fonts/JetBrainsMonoNL-Bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+
+:root {
+  --tan: #FFCC99;
+  --orange: #FF9900;
+  --sky: #99CCFF;
+  --blue: #9999FF;
+  --lilac: #CC99CC;
+  --steel: #8899CC;
+  --peach: #FF8866;
+  --yellow: #FFCC33;
+  --red: #FF5555;
+  --dim: #8E7E8E;
+  --off: #2B2330;
+  --hair: #3A2F3A;
+  --faint: #17131A;
+  --white: #F5ECE0;
+  /* the body of a control that is available but not lit: its colour mixed 72 % to black */
+  --blue-idle: #2B2B47;
+  --tan-idle: #47392B;
+
+  /* the document's own text: a warm white, a step below full brightness */
+  --body: #E9E1D6;
+  --strong: #FFF6EA;
+  --quiet: #BDB3A8;
+
+  --display: Antonio, 'Arial Narrow', sans-serif;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  --mono: 'JetBrains Mono NL', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  /* set from SETUP */
+  --text: 17px;
+  /* the longest line of running text; tables, code and diagrams may be wider */
+  --measure: 44em;
+}
+
+/* Frame brightness. Night: blocks nearly dark, keeping a trace of their hue (the tricorder's
+   treatment: the colour mixed 86 % to black, then 55 % towards --off). Day: as on the show. */
+:root[data-frame='night'] { --frame: #201D27; --fact: #282024; --ink: #A596A5; --lit: #281D1A; --lit-ink: var(--orange); }
+:root[data-frame='day']   { --frame: var(--steel); --fact: var(--tan); --ink: #000; --lit: var(--orange); --lit-ink: #000; }
+
+/*
+ * Frame sizes per arrangement, px (= dp on the phone). The two wider sets are the tricorder's
+ * (ui/Arrangement.kt: INNER and COVER); the narrow one keeps the cover display's bars and
+ * thins the upright part to a rail, so the text gets the width.
+ *
+ *   --sb sidebar width   --hd header bar   --ft footer bar   --ro / --ri elbow radii, outer / inner
+ *   --gap between frame blocks   --inset frame to text   --edge text to the open side   --bar bars to text
+ */
+:root[data-posture='unfolded'] {
+  --sb: 110px; --hd: 52px; --ft: 47px; --ro: 80px; --ri: 33px; --gap: 6px; --inset: 30px; --edge: 14px; --bar: 12px;
+  --elbow: 150px; --chrome-text: 24px; --pad: 12px; --mark: 5px; --panel-w: 340px; --controls-w: 560px;
+}
+:root[data-posture='folded-landscape'] {
+  --sb: 77px; --hd: 36px; --ft: 40px; --ro: 56px; --ri: 23px; --gap: 4px; --inset: 18px; --edge: 12px; --bar: 8px;
+  --elbow: 88px; --chrome-text: 19px; --pad: 9px; --mark: 4px; --panel-w: 320px; --controls-w: 470px;
+}
+:root[data-posture='folded-upright'] {
+  --sb: 18px; --hd: 36px; --ft: 48px; --ro: 30px; --ri: 14px; --gap: 4px; --inset: 18px; --edge: 12px; --bar: 8px;
+  --elbow: 64px; --chrome-text: 19px; --pad: 9px; --mark: 4px;
+}

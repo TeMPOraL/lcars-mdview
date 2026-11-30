@@ -1,0 +1,134 @@
+/*
+ * The frame: one C open to the right. Top elbow with the file's name, header blocks, the rail
+ * down the left, bottom elbow, and the bar of controls. Everything is placed from the sizes in
+ * 1-tokens.css; nothing here knows about documents.
+ */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0; height: 100%; overflow: hidden; background: #000; color: var(--body);
+  overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+#screen { position: fixed; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none; }
+
+/* text on a frame block: Antonio, capitals, in the block's bottom right corner */
+.chrome {
+  font: 700 var(--chrome-text) / 1 var(--display); letter-spacing: .02em; text-transform: uppercase;
+  font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink);
+}
+.chrome > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* ---- elbows: a block with the outer radius on one corner, and a black cut with the inner radius ---- */
+.elbow { position: relative; flex: none; background: var(--frame); }
+.elbow .cut { position: absolute; left: var(--sb); right: 0; background: #000; }
+
+.elbow-top { height: var(--elbow); min-width: calc(var(--sb) + 40px); max-width: 48%; border-top-left-radius: var(--ro); }
+.elbow-top .arm {
+  height: var(--hd); display: flex; align-items: flex-end; justify-content: flex-end;
+  padding: 0 var(--pad) calc(var(--hd) * .16) calc(var(--sb) + var(--pad) * 2);
+}
+.elbow-top .arm.absent { color: var(--dim); }
+.elbow-top .cut { top: var(--hd); bottom: 0; border-top-left-radius: var(--ri); }
+
+.elbow-bottom { height: var(--elbow); border-bottom-left-radius: var(--ro); }
+.elbow-bottom .cut { top: 0; bottom: var(--ft); border-bottom-left-radius: var(--ri); }
+
+/* ---- header ---- */
+#top { position: absolute; left: 0; right: 0; top: 0; height: var(--hd); display: flex; align-items: flex-start; gap: var(--gap); }
+.blk { flex: none; height: var(--hd); display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 var(--pad) calc(var(--hd) * .16); }
+.blk.fact { background: var(--fact); }
+.blk.filler { flex: 1 1 0; min-width: 0; padding: 0; background: var(--frame); }
+.blk.section { flex: 0 1 auto; min-width: 0; padding-left: calc(var(--pad) * 2.5); }
+.blk.cap { border-radius: 0 999px 999px 0; padding-right: calc(var(--hd) * .5); min-width: calc(var(--hd) * 1.9); }
+
+/* ---- rail ---- */
+#rail { position: absolute; left: 0; width: var(--sb); top: calc(var(--elbow) + var(--gap)); bottom: calc(var(--elbow) + var(--gap)); }
+/* without a document the rail is one plain block, so the frame stays whole */
+#rail:empty { background: var(--frame); }
+#rail .blk {
+  all: unset; box-sizing: border-box; position: absolute; left: 0; right: 0; overflow: hidden; cursor: pointer;
+  display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end;
+  padding: 0 var(--pad) calc(var(--pad) * .7); background: var(--frame); color: var(--ink);
+}
+#rail .blk.on { background: var(--lit); color: var(--lit-ink); }
+#rail .blk:active { filter: brightness(1.35); }
+#rail .blk .n { font: 700 calc(var(--chrome-text) * .74) / 1.15 var(--display); font-variant-numeric: tabular-nums; }
+#rail .blk .t {
+  font: 700 calc(var(--chrome-text) * .9) / 1.06 var(--display); letter-spacing: .02em; text-transform: uppercase; text-align: right;
+  max-width: 100%; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+}
+#rail .blk[data-fit='name'] .n, #rail .blk[data-fit='bare'] > * { display: none; }
+#rail .blk[data-fit='name'] .t { -webkit-line-clamp: 1; line-clamp: 1; }
+/* the thin rail shows where, not what: no words, and it does not take presses */
+:root[data-posture='folded-upright'] #rail .blk { pointer-events: none; padding: 0; }
+:root[data-posture='folded-upright'] #rail .blk > * { display: none; }
+
+/* what is on screen, against the rail */
+#mark { position: absolute; left: calc(var(--sb) + var(--gap)); width: var(--mark); background: var(--orange); pointer-events: none; }
+
+/* ---- middle: the text, and the panel beside or under it ---- */
+#mid {
+  position: absolute; left: calc(var(--sb) + var(--inset)); right: var(--edge);
+  top: calc(var(--hd) + var(--bar)); bottom: calc(var(--ft) + var(--bar));
+  display: flex; gap: 0 26px;
+  z-index: 1; /* above the frame: the elbows' black cuts lie under the text, not over it */
+}
+#scroll {
+  flex: 1 1 0; min-width: 0; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; outline: none;
+  scrollbar-width: none; contain: layout paint style;
+}
+#scroll::-webkit-scrollbar { display: none; }
+
+#panel { display: none; flex: none; flex-direction: column; min-width: 0; min-height: 0; width: var(--panel-w); }
+:root:not([data-panel='none']) #panel { display: flex; }
+#panel-body { flex: 1 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
+#panel-body::-webkit-scrollbar { display: none; }
+#panel-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; color: var(--steel); font: 700 20px / 1 var(--display); letter-spacing: .03em; }
+#divider { display: none; }
+
+/* on the cover display the panel opens under the text, below a bar across the screen */
+:root[data-posture='folded-upright'] #mid { flex-direction: column; gap: 0; }
+:root[data-posture='folded-upright'] #panel { width: auto; max-height: 62%; }
+:root[data-posture='folded-upright'][data-panel='contents'] #panel,
+:root[data-posture='folded-upright'][data-panel='files'] #panel { height: 62%; }
+:root[data-posture='folded-upright'] #panel-head { display: none; }
+:root[data-posture='folded-upright']:not([data-panel='none']) #divider {
+  display: block; flex: none; height: 12px; margin: 8px calc(-1 * var(--edge)) 12px 0; background: var(--frame); border-radius: 999px 0 0 999px;
+}
+
+.rule { flex: 1 1 0; min-width: 12px; height: 3px; background: currentColor; border-radius: 0 3px 3px 0; }
+
+/* ---- the caution band: there only while something the reader asked for has not happened ---- */
+#alert {
+  position: absolute; left: calc(var(--sb) + var(--inset)); right: var(--edge); top: calc(var(--hd) + var(--bar)); z-index: 5;
+  display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; background: var(--yellow); color: #000;
+  font: 700 18px / 1.15 var(--display); letter-spacing: .02em; text-transform: uppercase;
+}
+#alert-text { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; text-transform: none; }
+#alert .pill { --pill-h: 36px; background: #000; color: var(--yellow); }
+
+/* ---- footer: the bottom elbow runs into the bar of controls ---- */
+#bottom { position: absolute; left: 0; right: 0; bottom: 0; height: var(--ft); display: flex; align-items: flex-end; gap: var(--gap); }
+.elbow-bottom { flex: 1 1 0; }
+#controls { flex: none; width: var(--controls-w); height: var(--ft); display: flex; gap: var(--gap); }
+:root[data-posture='folded-upright'] .elbow-bottom { flex: none; width: calc(var(--sb) + 26px); }
+:root[data-posture='folded-upright'] #controls { flex: 1 1 0; width: auto; }
+
+#controls button {
+  all: unset; box-sizing: border-box; flex: 1 1 0; min-width: 0; height: 100%; cursor: pointer;
+  display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 var(--pad) calc(var(--ft) * .17);
+  background: var(--blue-idle); color: var(--blue);
+  font: 700 var(--chrome-text) / 1 var(--display); letter-spacing: .02em; white-space: nowrap;
+}
+#controls button:first-child { border-radius: 999px 0 0 999px; }
+#controls button:last-child { border-radius: 0 999px 999px 0; padding-right: calc(var(--ft) * .45); }
+#controls button[aria-pressed='true'] { background: var(--orange); color: #000; }
+#controls button:active { filter: brightness(1.3); }
+
+/* ---- a picture or diagram on the whole screen ---- */
+#enlarge { position: fixed; inset: 0; z-index: 20; background: #000; }
+#enlarge-stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; }
+#enlarge-stage > * { pointer-events: none; user-select: none; }
+#enlarge-close { position: absolute; right: 14px; bottom: 14px; }

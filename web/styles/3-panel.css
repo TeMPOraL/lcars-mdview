@@ -1,0 +1,77 @@
+/*
+ * What stands in a panel. Round ends mean "this takes a press": pills, a bar cut into parts
+ * (a choice or a pair of actions), and list rows with a rounded cap at their left end.
+ * Rectangles and plain text are information.
+ */
+.pill, .seg > button {
+  all: unset; box-sizing: border-box; cursor: pointer; flex: none;
+  height: var(--pill-h, 44px); min-width: calc(var(--pill-h, 44px) * 2);
+  display: inline-flex; align-items: flex-end; justify-content: flex-end;
+  padding: 0 calc(var(--pill-h, 44px) * .42) calc(var(--pill-h, 44px) * .2);
+  background: var(--blue-idle); color: var(--blue);
+  font: 700 calc(var(--pill-h, 44px) * .43) / 1 var(--display); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap;
+}
+.pill { border-radius: 999px; }
+.pill:active, .seg > button:active { filter: brightness(1.35); }
+.pill[disabled], .seg > button[disabled] { background: var(--off); color: var(--dim); pointer-events: none; }
+
+/* one bar cut into parts: the lit part is the mode in use */
+.seg { display: inline-flex; gap: 3px; flex: none; }
+.seg > button { min-width: calc(var(--pill-h, 44px) * 1.7); }
+.seg > button:first-child { border-radius: 999px 0 0 999px; }
+.seg > button:last-child { border-radius: 0 999px 999px 0; }
+.seg > button[aria-pressed='true'] { background: var(--blue); color: #000; }
+
+/* a heading inside a panel: words, then a rule to the edge */
+.head { display: flex; align-items: center; gap: 12px; margin: 20px 0 10px; color: var(--steel); font: 700 18px / 1 var(--display); letter-spacing: .04em; }
+.head:first-child { margin-top: 0; }
+.head .seg { --pill-h: 30px; }
+
+.quiet, .path { margin: 6px 0; color: var(--dim); font: 600 16px / 1.25 var(--display); letter-spacing: .04em; text-transform: uppercase; overflow-wrap: anywhere; }
+.path { color: var(--lilac); }
+
+/* ---- list rows ---- */
+.rows, .files { display: flex; flex-direction: column; }
+.row {
+  all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: stretch; gap: 10px;
+  min-height: 40px; margin-bottom: 4px; padding-left: calc(var(--depth, 0) * 16px);
+}
+.row::before { content: ''; flex: none; width: 13px; border-radius: 999px 0 0 999px; background: var(--blue-idle); }
+.row .label {
+  flex: 1 1 0; min-width: 0; align-self: center; padding: 5px 0; color: var(--tan);
+  font: 600 18px / 1.2 var(--display); letter-spacing: .025em; text-transform: uppercase; overflow-wrap: anywhere;
+}
+.row .sub { display: block; margin-top: 2px; color: var(--lilac); font-size: 14px; letter-spacing: .05em; }
+.row.on::before { background: var(--orange); }
+.row.on .label { color: var(--orange); }
+.row.up .label { color: var(--blue); }
+.row:active::before { filter: brightness(1.5); }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px 8px; margin-bottom: 18px; }
+
+/* ---- SETUP: a name, its value, and the control at the right ---- */
+.setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 14px; }
+.setting .what { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.setting .name { color: var(--lilac); font: 600 16px / 1 var(--display); letter-spacing: .05em; text-transform: uppercase; }
+.setting .value { color: var(--tan); font: 700 24px / 1 var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; text-transform: uppercase; }
+.setup .seg > button { min-width: 72px; }
+
+/* ---- FIND ---- */
+.find { display: flex; flex-direction: column; gap: 12px; }
+.field {
+  all: unset; box-sizing: border-box; width: 100%; height: 46px; padding: 0 14px; color: var(--tan); caret-color: var(--orange);
+  border: 2px solid var(--blue); border-right: 0; border-radius: 12px 0 0 12px;
+  font: 600 21px / 1 var(--display); letter-spacing: .03em; user-select: text; -webkit-user-select: text;
+}
+.field::placeholder { color: var(--dim); }
+.field::-webkit-search-cancel-button { display: none; }
+.find-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.count { color: var(--tan); font: 700 26px / 1 var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.count.none { color: var(--dim); font-size: 20px; }
+
+/* the narrow screen has less room: tighter rows, and the panel's own bottom edge is where buttons stand */
+:root[data-posture='folded-upright'] .setting { margin-bottom: 10px; }
+:root[data-posture='folded-upright'] .setup, :root[data-posture='folded-upright'] .find { padding-bottom: 4px; }
+
+/* a pair of steps: the signs are drawn large and in the middle */
+.seg.steps > button { justify-content: center; align-items: center; padding: 0 0 4px; font-size: 30px; font-weight: 600; }
