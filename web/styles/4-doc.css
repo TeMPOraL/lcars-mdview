@@ -184,4 +184,6 @@
 ::highlight(mdv-find-b) { background-color: #2C4560; color: #DDEEFF; text-decoration: underline; }
 ::highlight(mdv-find-c) { background-color: #4B3550; color: #F3DDF3; text-decoration: underline dashed; }
 ::highlight(mdv-find-d) { background-color: #37376E; color: #E2E2FF; text-decoration: underline dotted; }
-::highlight(mdv-find-now) { background-color: var(--orange); color: #000; }
+/* colours are written out here: older browsers do not look up a variable inside a mark (the match
+   gone to was black on black in the Android 14 emulator) */
+::highlight(mdv-find-now) { background-color: #FF9900; color: #000; }

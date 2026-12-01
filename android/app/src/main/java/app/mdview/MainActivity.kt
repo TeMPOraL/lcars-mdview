@@ -56,6 +56,7 @@ class MainActivity : Activity() {
         }
         setContentView(web, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         web.loadUrl(WebFiles.START)
+        web.requestFocus()   // so that the first key pressed on a keyboard already reaches the page
     }
 
     /** Another app sent a document while the viewer was already running. */
@@ -98,6 +99,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         web.onResume()   // the page becomes visible again: it checks whether the open file has changed
+        web.requestFocus()
     }
 
     override fun onPause() {

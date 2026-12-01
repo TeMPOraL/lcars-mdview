@@ -21,10 +21,13 @@ export function drawMarks(list, active) {
   for (const letter of LETTERS) CSS.highlights.delete(nameOf(letter))
   CSS.highlights.delete('mdv-find-now')
   for (const search of list) {
-    if (search.matches.length) CSS.highlights.set(nameOf(search.letter), new Highlight(...search.matches.map(match => match.range)))
+    // the match gone to is drawn by its own mark only: older browsers do not settle which of two
+    // marks on the same text is on top (seen in the Android 14 emulator's WebView)
+    const ranges = search.matches.map(match => match.range).filter(range => range !== now)
+    if (ranges.length) CSS.highlights.set(nameOf(search.letter), new Highlight(...ranges))
   }
   if (!now) return
   const strong = new Highlight(now)
-  strong.priority = 1 // over the mark every match has
+  strong.priority = 1 // over another search's mark on the same text
   CSS.highlights.set('mdv-find-now', strong)
 }
