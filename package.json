@@ -1,6 +1,6 @@
 {
   "name": "mdview",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Read-only Markdown viewer with a minimal LCARS frame, for a folding phone and for a browser",
   "private": true,
   "type": "module",
@@ -8,7 +8,8 @@
     "build": "node build.mjs",
     "test": "node --test \"test/*.test.mjs\"",
     "shots": "node tools/shots.mjs",
-    "offline": "node tools/offline.mjs"
+    "offline": "node tools/offline.mjs",
+    "behaviour": "node tools/behaviour.mjs"
   },
   "dependencies": {
     "dompurify": "^3.5.0",
