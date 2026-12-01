@@ -12,7 +12,8 @@
 import { loadChunk } from './app/chunks.js'
 import { debounce, el } from './app/dom.js'
 import { isNarrow, watchPosture } from './app/posture.js'
-import { createStore } from './app/store.js'
+import { shortcutFor, shortcutsDocument } from './app/shortcuts.js'
+import { DEFAULTS, createStore } from './app/store.js'
 import { assemble } from './doc/assemble.js'
 import { createEnhancer } from './doc/enhance.js'
 import { isMarkdown, isViewable } from './doc/filetypes.js'
@@ -75,8 +76,9 @@ const rail = createRail({
 const enlarge = createEnlarge()
 const enhancer = createEnhancer({ onDone: () => find.documentChanged() })
 
-// when a panel closes, the keyboard (arrow keys, space) belongs to the text again
-const panels = createPanels({ frame, store, onChange: open => { if (open === 'none') reader.focus() } })
+// The keyboard belongs to the text, unless a panel has just put it into a field. A control that
+// was pressed must not keep it: Space and Enter would then press that control again.
+const panels = createPanels({ frame, store, onChange: () => { if (!document.activeElement?.matches('input')) reader.focus() } })
 
 const contents = createContents({
   onPick(index) {
@@ -143,6 +145,7 @@ const builtIn = name => ({ kind: 'builtin', id: name, name, where: 'BUILT IN' })
 
 async function load(ref) {
   if (ref.kind !== 'builtin') return host.read(ref)
+  if (ref.id === 'keyboard.md') return { ref, text: shortcutsDocument() } // written from the table of shortcuts itself
   const docs = await loadChunk('docs')
   if (!(ref.id in docs)) throw new Error('There is no such built-in document.')
   return { ref, text: docs[ref.id] }
@@ -238,14 +241,91 @@ async function reloadIfChanged() {
   try { show(await load(ref), { place: reader.place(), leaveTrail: false }) } catch { /* keep what is shown */ }
 }
 
-/** One step back: out of an enlarged picture, out of a panel on the narrow screen, to the previous document. False when there is nothing to go back to. */
-function back() {
-  if (enlarge.isOpen) { enlarge.close(); return true }
-  if (isNarrow() && panels.open !== 'none') { panels.close(); return true }
+/** To the document that was open before this one, at the place it was left. False when there is none. */
+function previousDocument() {
   const last = trail.pop()
   if (!last) return false
   openRef(last.ref, { place: last.place, leaveTrail: false })
   return true
+}
+
+/** One step back: out of an enlarged picture, out of a panel on the narrow screen, to the previous document. False when there is nothing to go back to. */
+function back() {
+  if (enlarge.isOpen) { enlarge.close(); return true }
+  if (isNarrow() && panels.open !== 'none') { panels.close(); return true }
+  return previousDocument()
+}
+
+// ---- the keyboard --------------------------------------------------------------------------
+
+/** What each shortcut does. The keys, and when each counts, are in app/shortcuts.js. */
+const actions = {
+  pageDown: () => reader.page(1),
+  pageUp: () => reader.page(-1),
+  lineDown: () => reader.line(1),
+  lineUp: () => reader.line(-1),
+  toStart: () => reader.toStart(),
+  toEnd: () => reader.toEnd(),
+  nextHeading: () => reader.stepHeading(1),
+  previousHeading: () => reader.stepHeading(-1),
+  previousDocument,
+  stepBack: back,
+
+  contents: () => panels.toggle('contents'),
+  files: () => panels.toggle('files'),
+  find: () => panels.toggle('find'),
+  setup: () => panels.toggle('setup'),
+  help: () => { openRef(builtIn('keyboard.md')) },
+
+  findField: () => { panels.show('find'); find.focusField() },
+  leaveField: () => reader.focus(),
+  nextMatch: () => find.step(1),
+  previousMatch: () => find.step(-1),
+  toggleRegex: () => find.toggleRegex(),
+  toggleCase: () => find.toggleCase(),
+  pinSearch: () => find.pin(),
+  clearSearch: () => find.clearActive(),
+  searchA: () => find.activate('A'),
+  searchB: () => find.activate('B'),
+  searchC: () => find.activate('C'),
+  searchD: () => find.activate('D'),
+
+  openFile: () => files.pickFile(),
+  showClipboard: () => files.fromClipboard(),
+  readAgain: () => { if (current) openRef(current.ref, { place: reader.place(), leaveTrail: false }) },
+
+  largerText: () => store.stepText(1),
+  smallerText: () => store.stepText(-1),
+  usualText: () => store.set({ text: DEFAULTS.text }),
+  switchFrame: () => store.set({ frame: store.settings.frame === 'night' ? 'day' : 'night' }),
+  switchCodeLines: () => store.set({ code: store.settings.code === 'scroll' ? 'wrap' : 'scroll' }),
+
+  pictureCloser: () => enlarge.zoom(1.5),
+  pictureFurther: () => enlarge.zoom(1 / 1.5),
+  pictureWhole: () => enlarge.whole(),
+  pictureLeft: () => enlarge.move(1, 0),
+  pictureRight: () => enlarge.move(-1, 0),
+  pictureUp: () => enlarge.move(0, 1),
+  pictureDown: () => enlarge.move(0, -1),
+}
+
+function onKey(event) {
+  const typing = !!event.target.closest?.('input, textarea, [contenteditable]')
+  const action = shortcutFor(event, { typing, picture: enlarge.isOpen })
+  if (!action) return
+  // an action that answers false did nothing (nothing to step back from): the key is then left to the system
+  if (actions[action]() === false) return
+  event.preventDefault()
+  handledKey = event.key
+}
+
+/** The key of the shortcut that was just carried out: letting it go must not do anything more. */
+let handledKey = null
+
+// A button that happens to hold the focus is pressed when Space is let go, not when it goes down.
+function onKeyUp(event) {
+  if (event.key === handledKey) event.preventDefault()
+  handledKey = null
 }
 
 // ---- start ---------------------------------------------------------------------------------
@@ -259,10 +339,8 @@ async function start() {
   document.addEventListener('visibilitychange', () => document.hidden ? rememberPlace() : reloadIfChanged())
   if (host.watches) setInterval(reloadIfChanged, WATCH_EVERY_MS)
 
-  window.addEventListener('keydown', event => {
-    if (event.key === 'Escape') back()
-    else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') { event.preventDefault(); panels.show('find') }
-  })
+  window.addEventListener('keydown', onKey)
+  window.addEventListener('keyup', onKeyUp)
 
   // what to show first: a document handed over at launch, one asked for in the address
   // (?doc=features.md), else the one that was being read last

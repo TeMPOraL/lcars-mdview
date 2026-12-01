@@ -128,5 +128,18 @@ export function createEnlarge() {
 
   window.addEventListener('resize', () => { if (subject) centre(fitScale()) })
 
-  return { open, close, get isOpen() { return !!subject } }
+  return {
+    open,
+    close,
+    get isOpen() { return !!subject },
+    // by the keyboard: closer or further about the middle, all of it, and moving
+    zoom(factor) { if (subject) zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, factor) },
+    whole() { if (subject) centre(fitScale()) },
+    move(dx, dy) {
+      if (!subject) return
+      view.x += dx * stage.clientWidth / 6
+      view.y += dy * stage.clientHeight / 6
+      draw()
+    },
+  }
 }

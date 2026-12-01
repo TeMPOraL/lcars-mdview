@@ -45,6 +45,13 @@ export function createStore() {
       for (const fn of listeners) fn(this.settings, patch)
     },
 
+    /** The next larger ([by] 1) or smaller (-1) text size. */
+    stepText(by) {
+      const at = TEXT_SIZES.indexOf(this.settings.text)
+      const from = at < 0 ? TEXT_SIZES.indexOf(DEFAULTS.text) : at
+      this.set({ text: TEXT_SIZES[Math.min(TEXT_SIZES.length - 1, Math.max(0, from + by))] })
+    },
+
     /** Calls [fn] with the settings whenever one changes. */
     onSettings(fn) { listeners.add(fn) },
 

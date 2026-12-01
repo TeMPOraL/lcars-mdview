@@ -7,7 +7,7 @@ import { el, fill } from '../app/dom.js'
 import { isViewable } from '../doc/filetypes.js'
 import { age, choice, heading } from './controls.js'
 
-export const BUILT_IN = ['features.md', 'licences.md']
+export const BUILT_IN = ['features.md', 'keyboard.md', 'licences.md']
 
 export function createFiles({ host, store, onOpenRef, onOpenLoaded, onOpenBuiltIn, onProblem }) {
   const node = el('div.files')
@@ -105,6 +105,8 @@ export function createFiles({ host, store, onOpenRef, onOpenLoaded, onOpenBuiltI
 
   return {
     node,
+    pickFile,
+    fromClipboard,
     info: () => store.recent.length === 0 ? '' : store.recent.length === 1 ? '1 RECENT' : `${store.recent.length} RECENT`,
     render,
     /** Shows the folder that was open last time, if the viewer may still read it. */

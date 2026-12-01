@@ -11,6 +11,7 @@
  *   chunks/find-worker.js              runs expression searches away from the screen
  *   chunks/docs.js                     the built-in documents (web/docs/*.md, plus the licences)
  *   chunks/katex.css, chunks/fonts/    the maths typesetter's styles and fonts
+ *   shortcuts.json                     the keyboard shortcuts, for Android's shortcuts screen
  *   fonts/                             Antonio (frame, headings) and JetBrains Mono (code)
  */
 import { build, transform } from 'esbuild'
@@ -18,6 +19,7 @@ import { cp, mkdir, readFile, readdir, rm, watch, writeFile } from 'node:fs/prom
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { androidList } from './web/src/app/shortcuts.js'
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url))
 const at = (...parts) => path.join(ROOT, ...parts)
@@ -85,6 +87,8 @@ async function documents() {
 
 async function statics() {
   await cp(at('web/index.html'), path.join(OUT, 'index.html'))
+  // the keyboard shortcuts for the Android system's shortcuts screen (android/.../Shortcuts.kt reads this)
+  await writeFile(path.join(OUT, 'shortcuts.json'), JSON.stringify(androidList()))
   await mkdir(path.join(OUT, 'fonts'), { recursive: true })
   for (const name of await readdir(at('web/fonts'))) await cp(at('web/fonts', name), path.join(OUT, 'fonts', name))
 }

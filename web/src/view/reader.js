@@ -12,6 +12,10 @@
  */
 import { clamp, perFrame } from '../app/dom.js'
 
+/** How much of the screen stays in sight after a page down, and how far one "line" step goes, px. */
+const PAGE_OVERLAP = 56
+const LINE_STEP = 84
+
 /** A heading counts as reached when it is this close to the top edge, px. */
 export const HEADING_REACHED = 10
 
@@ -118,6 +122,28 @@ export function createReader({ scroller, article, onMove, onLayout }) {
 
     /** Tops of all headings, px from the top of the article. */
     headingTops() { measureHeadings(); return tops },
+
+    // ---- moving by the keyboard ----
+
+    /** A screenful down ([by] 1) or up (-1), keeping a little of what was read in sight. */
+    page(by) { scroller.scrollTop += by * Math.max(80, scroller.clientHeight - PAGE_OVERLAP) },
+
+    /** A few lines down or up. */
+    line(by) { scroller.scrollTop += by * LINE_STEP },
+
+    toStart() { scroller.scrollTop = 0 },
+    toEnd() { scroller.scrollTop = scroller.scrollHeight },
+
+    /** To the next heading below the top of the screen ([by] 1) or the nearest one above it (-1). */
+    stepHeading(by) {
+      measureHeadings()
+      const y = scroller.scrollTop
+      const target = by > 0
+        ? tops.find(top => top > y + HEADING_REACHED)
+        : tops.findLast(top => top < y - 1)
+      if (target != null) scroller.scrollTop = target - 4
+      else if (by < 0) scroller.scrollTop = 0
+    },
 
     height: () => scroller.scrollHeight,
     focus: () => scroller.focus({ preventScroll: true }),

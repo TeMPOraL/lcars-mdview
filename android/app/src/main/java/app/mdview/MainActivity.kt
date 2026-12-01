@@ -5,6 +5,8 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.os.Bundle
+import android.view.KeyboardShortcutGroup
+import android.view.Menu
 import android.view.ViewGroup
 import android.webkit.WebView
 
@@ -18,6 +20,7 @@ import android.webkit.WebView
  *   Incoming   turns "Open with" and "Share" from other apps into a document for the page
  *   Storage    files and folders in shared storage (needs the "all files" permission)
  *   Copies     kept copies of documents that were handed over only once
+ *   Shortcuts  the viewer's keyboard shortcuts, for the system's keyboard shortcuts screen
  *
  * The page keeps running through folding, unfolding and rotation (see configChanges in the
  * manifest): it is resized, not restarted.
@@ -81,6 +84,15 @@ class MainActivity : Activity() {
         web.evaluateJavascript("globalThis.mdvBack ? mdvBack() : false") { handled ->
             if (handled != "true") moveTaskToBack(true)
         }
+    }
+
+    /**
+     * The system asks for the shortcuts when its keyboard shortcuts screen opens (Meta + /).
+     * The keys themselves are handled by the page, which gets every key press first.
+     */
+    override fun onProvideKeyboardShortcuts(data: MutableList<KeyboardShortcutGroup>?, menu: Menu?, deviceId: Int) {
+        super.onProvideKeyboardShortcuts(data, menu, deviceId)
+        data?.addAll(Shortcuts.groups(this))
     }
 
     override fun onResume() {

@@ -28,7 +28,8 @@ export function createRail({ rail, mark, reader, onPick }) {
     starts = sectionHeadings(outline)
     buttons = [-1, ...starts].map((heading, i) => {
       const label = heading < 0 ? [] : [el('span.n', { text: String(i).padStart(2, '0') }), el('span.t', { text: outline[heading].text })]
-      return el('button.blk', { type: 'button', onclick: () => onPick(heading) }, label)
+      // not a stop for the keyboard's focus: the first one of those on the page must be the text itself
+      return el('button.blk', { type: 'button', tabindex: '-1', onclick: () => onPick(heading) }, label)
     })
     rail.replaceChildren(...buttons)
     lit = -1
