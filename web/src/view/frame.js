@@ -46,6 +46,11 @@ export function createFrame({ onControl }) {
       progress.textContent = `${percent} %`
     },
 
+    /** While a search exists, the FIND control carries its number of matches, panel open or not. */
+    setFindCount(count) {
+      controls.find.textContent = count ? `FIND · ${count}` : 'FIND'
+    },
+
     setPanel(open) {
       for (const [name, button] of Object.entries(controls)) button.setAttribute('aria-pressed', String(name === open))
     },

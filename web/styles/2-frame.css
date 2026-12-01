@@ -85,6 +85,7 @@ html, body {
 :root:not([data-panel='none']) #panel { display: flex; }
 #panel-body { flex: 1 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
 #panel-body::-webkit-scrollbar { display: none; }
+:root[data-panel='find'] #panel-body { overflow: hidden; }
 #panel-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; color: var(--steel); font: 700 20px / 1 var(--display); letter-spacing: .03em; }
 #divider { display: none; }
 
@@ -92,7 +93,8 @@ html, body {
 :root[data-posture='folded-upright'] #mid { flex-direction: column; gap: 0; }
 :root[data-posture='folded-upright'] #panel { width: auto; max-height: 62%; }
 :root[data-posture='folded-upright'][data-panel='contents'] #panel,
-:root[data-posture='folded-upright'][data-panel='files'] #panel { height: 62%; }
+:root[data-posture='folded-upright'][data-panel='files'] #panel,
+:root[data-posture='folded-upright'][data-panel='find'] #panel { height: 62%; }
 :root[data-posture='folded-upright'] #panel-head { display: none; }
 :root[data-posture='folded-upright']:not([data-panel='none']) #divider {
   display: block; flex: none; height: 12px; margin: 8px calc(-1 * var(--edge)) 12px 0; background: var(--frame); border-radius: 999px 0 0 999px;

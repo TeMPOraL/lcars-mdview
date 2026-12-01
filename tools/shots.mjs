@@ -42,7 +42,27 @@ const SCENES = {
   'diagrams': jump('diagrams'),
   'contents': async page => { await jump('code')(page); await page.click('#ctl-contents') },
   'files': async page => { await page.click('#ctl-files') },
-  'find': async page => { await page.click('#ctl-find'); await page.fill('.field', 'the'); await page.waitForTimeout(400) },
+  'find': async page => { await page.click('#ctl-find'); await page.fill('.field', 'frame'); await page.waitForTimeout(500) },
+  // one search pinned, a second one typed as an expression, a step into its results
+  'find-two': async page => {
+    await page.click('#ctl-find')
+    await page.fill('.field', 'frame')
+    await page.waitForTimeout(500)
+    await page.click('.search-acts .pill:has-text("PIN")')
+    await page.click('.find-options button:has-text("REGEX")')
+    await page.fill('.field', '\\b\\d{3,4}\\b')
+    await page.waitForTimeout(700)
+    await page.click('.search-acts button:has-text("NEXT")')
+    await page.click('.search-acts button:has-text("NEXT")')
+    await page.waitForTimeout(200)
+  },
+  // the panel closed again: the marks stay in the text, and the control says how many there are
+  'find-closed': async page => {
+    await page.click('#ctl-find')
+    await page.fill('.field', 'frame')
+    await page.waitForTimeout(500)
+    await page.click('#ctl-find')
+  },
   'setup': async page => { await jump('lists')(page); await page.click('#ctl-setup') },
   'day': async page => { await jump('tables')(page); await page.evaluate(() => mdv.store.set({ frame: 'day' })) },
   'empty': null, // no document: handled below

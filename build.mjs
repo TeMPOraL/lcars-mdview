@@ -8,6 +8,7 @@
  * What ends up in dist/web:
  *   index.html, app.css, app.js        the viewer itself (Markdown parser and sanitizer inside)
  *   chunks/hljs.js katex.js mermaid.js loaded only by documents that need them
+ *   chunks/find-worker.js              runs expression searches away from the screen
  *   chunks/docs.js                     the built-in documents (web/docs/*.md, plus the licences)
  *   chunks/katex.css, chunks/fonts/    the maths typesetter's styles and fonts
  *   fonts/                             Antonio (frame, headings) and JetBrains Mono (code)
@@ -37,6 +38,7 @@ async function scripts() {
   await build({ ...common, entryPoints: [at('web/src/main.js')], outfile: path.join(OUT, 'app.js'), define: { MDV_VERSION: JSON.stringify(pkg.version) } })
   await build({ ...common, entryPoints: [at('web/src/chunks/hljs.js')], outfile: path.join(OUT, 'chunks/hljs.js') })
   await build({ ...common, entryPoints: [at('web/src/chunks/katex.js')], outfile: path.join(OUT, 'chunks/katex.js') })
+  await build({ ...common, entryPoints: [at('web/src/view/find/worker.js')], outfile: path.join(OUT, 'chunks/find-worker.js') })
   // the diagram renderer ships as one ready-made script that defines `mermaid`
   await cp(at('node_modules/mermaid/dist/mermaid.min.js'), path.join(OUT, 'chunks/mermaid.js'))
 }

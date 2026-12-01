@@ -177,6 +177,11 @@
 .doc .footnotes { font-size: .9em; color: var(--quiet); }
 .doc .footnotes-sep { margin-bottom: 1em; }
 
-/* marks for FIND */
-::highlight(mdv-find) { background-color: #5C4A37; color: #FFE7CD; }
+/* Marks for FIND: one look per search (A to D), the same colours as in the panel (3-panel.css).
+   B, C and D also carry a line under the text, each of its own kind, so that the searches can be
+   told apart by more than colour. The match last gone to is orange. */
+::highlight(mdv-find-a) { background-color: #5C4A37; color: #FFE7CD; }
+::highlight(mdv-find-b) { background-color: #2C4560; color: #DDEEFF; text-decoration: underline; }
+::highlight(mdv-find-c) { background-color: #4B3550; color: #F3DDF3; text-decoration: underline dashed; }
+::highlight(mdv-find-d) { background-color: #37376E; color: #E2E2FF; text-decoration: underline dotted; }
 ::highlight(mdv-find-now) { background-color: var(--orange); color: #000; }

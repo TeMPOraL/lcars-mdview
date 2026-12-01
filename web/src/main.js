@@ -73,7 +73,7 @@ const rail = createRail({
 })
 
 const enlarge = createEnlarge()
-const enhancer = createEnhancer({ onDone: () => find.refresh() })
+const enhancer = createEnhancer({ onDone: () => find.documentChanged() })
 
 // when a panel closes, the keyboard (arrow keys, space) belongs to the text again
 const panels = createPanels({ frame, store, onChange: open => { if (open === 'none') reader.focus() } })
@@ -94,7 +94,14 @@ const files = createFiles({
   onProblem: caution,
 })
 
-const find = createFind({ article, scroller, onCount: () => panels.refreshInfo() })
+const find = createFind({
+  article,
+  scroller,
+  onChange() {
+    panels.refreshInfo()
+    frame.setFindCount(find.matchCount())
+  },
+})
 
 const setup = createSetup({ store, host, version: MDV_VERSION, onOpenBuiltIn: name => openRef(builtIn(name)) })
 
@@ -179,7 +186,7 @@ function show(loaded, { place = null, leaveTrail = true } = {}) {
   band.hidden = true
   files.render()
   panels.refreshInfo()
-  find.refresh()
+  find.documentChanged()
   if (isNarrow() && (panels.open === 'files' || panels.open === 'contents')) panels.close()
 }
 
